@@ -1,25 +1,33 @@
-# AI Nexus OSS
-A single-user, mobile-friendly orchestration prototype for independent OpenAI and Google agent workflows. This MIT-licensed release candidate is independent of, and is not endorsed by, either provider.
+# AI Nexus OSS · 0.3.0
+A single-owner, mobile-friendly orchestration reference prototype for independent OpenAI and Google agent workflows. MIT licensed; independent of and not endorsed by either provider.
 
-**Mock-only.** All responses, model labels, quotas, context transfers and provider sessions are simulations. No provider API, authentication, account or billing integration is implemented. The release cannot execute live requests.
+**Mock-only (Phase 2).** No provider API, OAuth tokens, paid API keys, real account or billing integration. All responses, model labels, quotas, contexts and provider threads are simulated. No credentials or messages are sent to providers, and live mode cannot be enabled by configuration.
 
-## Local development
-Node.js 24+ (native SQLite; no package dependencies).
+## Run and test locally
+Node.js 24+ (native SQLite, no runtime dependencies):
 ```sh
 npm test
 npm start
 ```
-Open http://127.0.0.1:8787 on the same device. SQLite is initialized in ignored data/. The HTTP server binds only to loopback and is not authenticated for public or remote access. Never expose it directly on a VPS.
+Open http://127.0.0.1:8787 on the same device. The default synthetic development server binds only to loopback, without authentication. Never expose it through a remote proxy. SQLite goes in ignored data/. Only synthetic data.
 
-## Static demo
-The preview/ directory contains a browser-local implementation; run `python -m http.server 4173 --bind 127.0.0.1 --directory preview` and visit http://127.0.0.1:4173. History stays in localStorage. The PWA assets include a manifest, icons and service worker; install on iPhone only after authenticated HTTPS hosting is prepared. Do not enter real or confidential data.
+Phase 2 adds:
+- Independent mock adapters and separate provider threads; shared local conversation timeline.
+- Exact context preview, consent bound to a transcript revision and destination, metadata-only handoff record.
+- Optional owner-authenticated mock mode: secure session cookies, expiry, logout, rate-limited login, strict origin/host enforcement.
+- Emergency stop, hard turn and simulated quota caps, no paid fallback or background jobs.
+
+Optional Chromium mobile viewport HTTPS smoke test (requires Playwright, Chromium, OpenSSL on the test machine): `node tests/browser-smoke.cjs`. The test uses an ephemeral self-signed certificate, not a real deployment.
+
+## Deployment
+Read [private runtime design and deployment checklist](docs/SELF-HOSTING.md) before configuring a VPS; do not deploy an unauthenticated dev server or use real data. The older static demo in preview/ remains a disconnected browser-local sandbox, not the Phase 2 backend.
 
 ## Planned supported integration
-- OpenAI: official Sign in with ChatGPT OSS client registration and eligible plan usage; self-hosted VM only after deployment and credential-storage requirements, actual account eligibility, tenant approval and no-credit configuration are verified.
-- Google: unmodified Antigravity runtime through officially supported ACP or headless agent invocation; no raw model proxy, no OAuth token extraction.
-- Separate provider sessions, explicit user-authorized handoff, no automatic paid fallback, no automatic use of a different provider after a safety denial, and no unattended jobs until separately authorized.
+- OpenAI: official SIWC OSS client registration and eligible plan usage. Official docs discuss owner-controlled self-hosted VMs and protected runtime storage; validate exact deployment, authorization, token handling and spend controls before real inference.
+- Google: unmodified Antigravity runtime via supported ACP or headless agent invocation. No raw model proxy, no token extraction, no API-key fallback. Verify installed runtime, sign-in mode and overage settings.
+- Separate provider sessions and explicit context transfer approval; no rotating accounts, pooled usage, automatic cross-provider fallback after limits or safety refusals, or implicit background operation.
 
-See [compliance gates](docs/COMPLIANCE.md) and [release checklist](docs/RELEASE.md). A public repo/MIT license is not a provider approval, a grant of quota, or permission for a remote hosted service. This app is not licensed to broker other users' subscriptions. Rights to use provider services are governed by their terms, independently of this code's MIT license.
+See [compliance gates](docs/COMPLIANCE.md) and [release checklist](docs/RELEASE.md). This project's public source and MIT license are not provider approval or entitlement. Provider terms govern usage separately.
 
 ## Security
-Never commit client credentials, OAuth tokens, real account identifiers, workspace details, databases, screenshots, or actual user conversations. Deployments and runtime data must remain access-controlled. Open-source availability does not authorize public runtime endpoint exposure. See SECURITY.md.
+Never commit tokens, real account or workspace identifiers, screenshots, live credentials, actual conversations or databases. Do not expose runtime endpoints as a public service. See [SECURITY.md](SECURITY.md).

@@ -1,12 +1,13 @@
-# Release checklist
-- [x] Copy sanitized prototype; exclude original private project notes and deployment metadata.
-- [x] Add MIT license and general security/compliance documentation.
-- [ ] Review public release candidate and designate repository owner/name.
-- [ ] Publish a genuinely open-source repository (not just an empty public shell).
-- [ ] Confirm correct tenant/app policy; do not widen external access unnecessarily.
-- [ ] Confirm exact dedicated VM eligibility, credential storage/refresh and account no-overage enforcement.
-- [ ] Deploy isolated authenticated backend, not a public model proxy.
-- [ ] Implement providers exclusively through supported interfaces, with gates and mock tests first.
-- [ ] Review provider terms and privacy/data handling before real connection.
-- [ ] User authorizes a minimal one-turn synthetic live test per approved provider.
-- [ ] Verify usage attribution, spending, revocation, stop behavior and provider error handling.
+# Release checklist · v0.3.0 candidate
+
+- [x] Preserve sanitized MIT-licensed source; no private account information.
+- [x] Separate deterministic mock adapters and maintain session/thread isolation.
+- [x] Add explicit context preview, transcript-bound consent and handoff record.
+- [x] Add optional owner authentication, session expiry and logout, origin/host checks and login throttling.
+- [x] Keep live disabled, forbid paid fallback and background jobs, persist emergency stop.
+- [ ] Verify actual dedicated VM eligibility, credential storage/refresh, region, privacy and provider authorization.
+- [ ] Provision a private VM only with owner's cost approval; verify private TLS proxy, isolated account and actual device access.
+- [ ] Implement real integrations through supported interfaces only; never a raw inference proxy or reuse of other apps' credentials.
+- [ ] Verify actual runtime subscription-only settings, zero-overage and per-app caps.
+- [ ] Obtain owner authorization for one minimal synthetic live test per provider.
+- [ ] Verify usage attribution, revocation, stop behavior and no paid fallback in real environment.

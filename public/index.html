@@ -59,10 +59,11 @@
     <section id="settingsView" class="view panel-view hidden">
       <div class="panel-content"><div class="eyebrow">WORKSPACE CONTROL</div><h2>Cài đặt</h2><p>Điều khiển an toàn cho phiên bản chạy thử.</p>
         <div class="settings-card"><div><strong>Emergency stop</strong><p>Dừng mọi tác vụ mô phỏng mới.</p></div><button id="pause" class="outline-button">Dừng</button></div>
-        <div class="settings-card"><div><strong>Open-source candidate</strong><p>Mã nguồn dự kiến MIT · runtime riêng tư · chưa phát hành</p></div><span class="state-ok">Active</span></div>
+        <div class="settings-card"><div><strong>Open-source candidate</strong><p>Mã nguồn MIT · runtime riêng tư · chỉ mock</p></div><span class="state-ok">Active</span></div>
         <div class="settings-card"><div><strong>Subscription only</strong><p>Không có kết nối, không mua credit</p></div><span class="state-ok">Enforced</span></div>
         <div class="settings-card"><div><strong>Live adapters</strong><p>Chờ phê duyệt chính thức</p></div><span class="state-pending">Locked</span></div>
-        <div class="notice"><strong>Phiên bản 0.1 · Phase 1</strong><p>Database SQLite cục bộ, session riêng, mock routing. Chưa triển khai VPS hay xác thực production.</p></div>
+        <button id="logout" class="outline-button" hidden>Đăng xuất Nexus</button>
+        <div class="notice"><strong>Phiên bản 0.3 · Phase 2</strong><p>SQLite, xác nhận context theo phiên bản, owner mode thử nghiệm. Chưa triển khai VPS hay kiểm thử live.</p></div>
       </div>
     </section>
     <nav class="mobile-nav" aria-label="Điều hướng mobile">

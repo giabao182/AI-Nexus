@@ -11,6 +11,7 @@ async function api(path,method='GET',data){
  let res;
  try{res=await fetch(path,opts);}catch{throw Error('Không kết nối được máy chủ local.');}
  const obj=await res.json();
+ if(res.status===401&&obj.error==='AUTH_REQUIRED'){location.replace('/login');throw Error('Phiên đăng nhập đã hết hạn.');}
  if(!res.ok){const e=Error(errors[obj.error]||obj.error||'Thao tác thất bại');e.code=obj.error;throw e;}
  return obj;
 }
@@ -93,6 +94,7 @@ function renderStatus(){
   const meter=el('progress','usage-progress');meter.value=u.used;meter.max=u.limit;meter.setAttribute('aria-label','Lượt mô phỏng của '+names[p]);meter.classList.add(p);c.append(meter);
   $('agentCards').append(c);
  }
+ $('logout').hidden=!status.ownerProtected;
  $('pause').textContent=status.paused?'Tiếp tục':'Dừng';
  $('pause').setAttribute('aria-label',status.paused?'Tiếp tục tác vụ mô phỏng':'Dừng tất cả tác vụ mô phỏng');
  updateComposer();
@@ -114,9 +116,10 @@ function closeDialog(result){
  if($('dialog').open)$('dialog').close();
  const resolve=dialogResolve;dialogResolve=null;if(resolve)resolve(result);
 }
-function ask({title,description,inputValue,actions}){
+function ask({title,description,inputValue,actions,transfer}){
  if($('dialog').open)closeDialog(null);
  const b=$('dialogBody');b.replaceChildren(el('h3','',title),el('p','',description));
+ if(transfer?.length)b.append(el('pre','handoff-preview',transfer.map(m=>names[m.provider]+' · '+(m.role==='user'?'Bạn':'Agent')+'\n'+m.text).join('\n\n')));
  let field;
  if(inputValue!==undefined){field=el('input');field.value=inputValue;field.maxLength=100;field.setAttribute('aria-label','Tên hội thoại');b.append(field);}
  const row=el('div','dialog-actions');
@@ -128,13 +131,14 @@ function ask({title,description,inputValue,actions}){
 $('dialog').addEventListener('cancel',e=>{e.preventDefault();closeDialog(null);});
 async function send(e){
  e.preventDefault();if(busy||!active)return;
- const text=$('message').value.trim(),provider=$('provider').value,last=active.messages.filter(m=>m.role==='assistant').at(-1);
+ const text=$('message').value.trim(),provider=$('provider').value;
  if(!text)return;
  setBusy(true);
  try{
-  const action=await ask({title:last&&last.provider!==provider?'Chuyển context sang '+names[provider]+'?':'Xác nhận tác vụ mô phỏng',description:last&&last.provider!==provider?'Hội thoại được chia sẻ trong Nexus. Bạn xác nhận dùng nội dung giả lập và cho phép chuyển context giữa hai mock agent. Không có dữ liệu được gửi đến nhà cung cấp.':'Chỉ gửi ví dụ giả lập, không nhập dữ liệu công ty, thông tin cá nhân hay bí mật. Không có AI thật.',actions:[['Xác nhận','yes','primary-button']]});
+  const transfer=await api('/api/sessions/'+active.id+'/handoff','POST',{provider});
+  const action=await ask({transfer:transfer.messages,title:transfer.required?'Chuyển context sang '+names[provider]+'?':'Xác nhận tác vụ mô phỏng',description:transfer.required?'Xem nội dung giả lập bên dưới trước khi xác nhận chuyển context. Không có dữ liệu gửi đến nhà cung cấp.':'Chỉ gửi ví dụ giả lập, không nhập dữ liệu công ty, thông tin cá nhân hay bí mật. Không có AI thật.',actions:[['Xác nhận','yes','primary-button']]});
   if(action!=='yes')return;
-  active=await api('/api/sessions/'+active.id+'/run','POST',{mode:'mock',provider,text,synthetic:true,confirmTransfer:true,creditFallback:false,background:false});
+  active=await api('/api/sessions/'+active.id+'/run','POST',{mode:'mock',provider,text,synthetic:true,confirmTransfer:transfer.required,transferDigest:transfer.digest,creditFallback:false,background:false});
   if(active.title==='Hội thoại mới'&&active.messages.length===2){try{active=await api('/api/sessions/'+active.id,'PATCH',{title:text.slice(0,50)});}catch{}}
   $('message').value='';await refresh();renderChat(true);
  }catch(e){flash(e.message);}finally{setBusy(false);refreshList();}
@@ -165,6 +169,7 @@ $('pause').onclick=async()=>{
  if(!next&&await ask({title:'Tiếp tục mô phỏng?',description:'Chỉ mở lại mock agent; kết nối thật vẫn khóa.',actions:[['Tiếp tục','yes','primary-button']]})!=='yes')return;
  try{status=await api('/api/pause','POST',{paused:next});renderStatus();flash(next?'Đã dừng tất cả tác vụ mô phỏng.':'Đã tiếp tục chế độ mô phỏng.');}catch(e){flash(e.message);}
 };
+$('logout').onclick=async()=>{try{await api('/api/logout','POST',{});localStorage.removeItem('nexus-active');location.replace('/login');}catch(e){flash(e.message);}};
 async function init(){
  try{
   await refresh();
@@ -172,5 +177,6 @@ async function init(){
   if(id)await openSession(id);else await createSession();
  }catch(e){flash(e.message);renderChat();}
 }
+window.addEventListener('pageshow',e=>{if(e.persisted&&status?.ownerProtected)location.reload();});
 init();
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('/sw.js').catch(()=>{});
