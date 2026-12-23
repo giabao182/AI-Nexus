@@ -1,0 +1,22 @@
+# Runtime, never committed
+data/
+node_modules/
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.token
+*credential*
+*secret*
+auth.json
+tokens.json
+settings.local.json
+.openai/
+.DS_Store

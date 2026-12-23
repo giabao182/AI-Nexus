@@ -1,0 +1,12 @@
+# Release checklist
+- [x] Copy sanitized prototype; exclude original private project notes and deployment metadata.
+- [x] Add MIT license and general security/compliance documentation.
+- [ ] Review public release candidate and designate repository owner/name.
+- [ ] Publish a genuinely open-source repository (not just an empty public shell).
+- [ ] Confirm correct tenant/app policy; do not widen external access unnecessarily.
+- [ ] Confirm exact dedicated VM eligibility, credential storage/refresh and account no-overage enforcement.
+- [ ] Deploy isolated authenticated backend, not a public model proxy.
+- [ ] Implement providers exclusively through supported interfaces, with gates and mock tests first.
+- [ ] Review provider terms and privacy/data handling before real connection.
+- [ ] User authorizes a minimal one-turn synthetic live test per approved provider.
+- [ ] Verify usage attribution, spending, revocation, stop behavior and provider error handling.

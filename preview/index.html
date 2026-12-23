@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101419"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon-192.png"><link rel="stylesheet" href="/style.css"><title>AI Nexus</title>
+<script defer src="/preview-store.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Thanh điều hướng">
+    <div class="brand"><img src="/icon-192.png" alt="" width="40" height="40"><div><strong>AI Nexus</strong><small>Private browser preview</small></div><button class="icon-button close-sidebar" id="closeSidebar" aria-label="Đóng menu">×</button></div>
+    <button id="newSession" class="new-button"><span>＋</span> Hội thoại mới</button>
+    <nav class="sidebar-nav">
+      <button data-view="chat" class="nav-button selected">▤ <span>Hội thoại</span></button>
+      <button data-view="agents" class="nav-button">◈ <span>Agents</span><span class="mini-lock">Locked</span></button>
+      <button data-view="settings" class="nav-button">⚙ <span>Cài đặt</span></button>
+    </nav>
+    <div class="sessions-heading"><span>HỘI THOẠI</span><span id="sessionCount">0</span></div>
+    <div id="sessions" class="session-list"></div>
+    <div class="sidebar-footer"><span class="status-dot"></span><div><b>Private preview</b><small>Không kết nối nhà cung cấp</small></div></div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left"><button id="menu" class="icon-button menu-trigger" aria-label="Mở menu">☰</button><div><div class="breadcrumb">WORKSPACE <span> / </span> PERSONAL</div><h1 id="pageTitle">Hội thoại</h1></div></div>
+      <div class="top-right"><div class="mode-pill"><span class="status-dot"></span> Sandbox</div><button id="newMobile" class="icon-button new-mobile" aria-label="Hội thoại mới">＋</button></div>
+    </header>
+    <section id="chatView" class="view chat-view">
+      <div class="chat-scroll" id="chatScroll">
+        <div class="chat-content">
+          <div class="session-header"><div><div class="eyebrow">UNIFIED SESSION</div><h2 id="sessionTitle">Hội thoại mới</h2><div id="sessionMeta" class="subtle">Hai agent · Một hội thoại</div></div><button id="sessionMenu" class="icon-button" aria-label="Tùy chọn hội thoại">⋯</button></div>
+          <div class="provider-strip">
+            <div class="provider-mini"><div class="agent-icon openai">G</div><div><b>GPT / Codex</b><small>Live locked</small></div><span class="lock">🔒</span></div>
+            <div class="provider-mini"><div class="agent-icon google">✦</div><div><b>Gemini / AGY</b><small>Live locked</small></div><span class="lock">🔒</span></div>
+          </div>
+          <div class="timeline" id="timeline" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <form class="composer" id="composer">
+          <label for="message" class="sr-only">Tin nhắn</label>
+          <textarea id="message" rows="2" maxlength="4000" placeholder="Nhập tác vụ mô phỏng…"></textarea>
+          <div class="composer-bottom">
+            <label class="selector" for="provider"><span id="providerSymbol">G</span><select id="provider"><option value="openai">GPT / Codex</option><option value="google">Gemini / AGY</option></select></label>
+            <div class="composer-actions"><span class="mock-label">MOCK</span><button id="send" class="send-button" type="submit" aria-label="Gửi tác vụ mô phỏng">↑</button></div>
+          </div>
+        </form>
+        <div class="composer-info"><span>Lưu local · Chỉ dùng dữ liệu mô phỏng.</span><span id="turnCount"></span></div>
+      </div>
+    </section>
+    <section id="agentsView" class="view panel-view hidden">
+      <div class="panel-content"><div class="eyebrow">PROVIDER CONTROL</div><h2>Agents</h2><p>Quản lý kết nối và hạn mức mô phỏng.</p>
+        <div class="agent-grid" id="agentCards"></div>
+        <div class="notice"><strong>Live mode chưa được phê duyệt</strong><p>Không có token, API key hoặc yêu cầu đến OpenAI hay Google. Quyền tích hợp và môi trường runtime cần được xác minh trước khi bật.</p></div>
+      </div>
+    </section>
+    <section id="settingsView" class="view panel-view hidden">
+      <div class="panel-content"><div class="eyebrow">WORKSPACE CONTROL</div><h2>Cài đặt</h2><p>Điều khiển an toàn cho phiên bản chạy thử.</p>
+        <div class="settings-card"><div><strong>Emergency stop</strong><p>Dừng mọi tác vụ mô phỏng mới.</p></div><button id="pause" class="outline-button">Dừng</button></div>
+        <div class="settings-card"><div><strong>Open-source candidate</strong><p>Mã nguồn dự kiến MIT · runtime riêng tư · chưa phát hành</p></div><span class="state-ok">Active</span></div>
+        <div class="settings-card"><div><strong>Subscription only</strong><p>Không có kết nối, không mua credit</p></div><span class="state-ok">Enforced</span></div>
+        <div class="settings-card"><div><strong>Live adapters</strong><p>Chờ phê duyệt chính thức</p></div><span class="state-pending">Locked</span></div>
+        <div class="notice"><strong>Phiên bản 0.1 · Phase 1</strong><p>Bản xem thử online lưu hội thoại trên trình duyệt của thiết bị này. Backend SQLite và VPS production chưa triển khai.</p></div>
+      </div>
+    </section>
+    <nav class="mobile-nav" aria-label="Điều hướng mobile">
+      <button data-view="chat" class="nav-button selected"><span class="mobile-icon">▤</span><span>Chat</span></button><button data-view="agents" class="nav-button"><span class="mobile-icon">◈</span><span>Agents</span></button><button data-view="settings" class="nav-button"><span class="mobile-icon">⚙</span><span>Cài đặt</span></button>
+    </nav>
+  </main>
+</div>
+<dialog id="dialog"><div class="dialog-body" id="dialogBody"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
