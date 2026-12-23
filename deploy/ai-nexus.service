@@ -1,0 +1,41 @@
+[Unit]
+Description=AI Nexus single-owner synthetic PWA
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=nexus
+Group=nexus
+WorkingDirectory=/opt/ai-nexus
+EnvironmentFile=/etc/ai-nexus/owner.env
+ExecStart=/usr/bin/env NEXUS_REQUIRE_OWNER=1 NEXUS_DATA_DIR=/var/lib/ai-nexus /usr/local/bin/node /opt/ai-nexus/src/server.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+UMask=0077
+StateDirectory=ai-nexus
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Phase 3 is mock-only. Allow local proxy traffic, block external IP networking
+# where the platform supports systemd IP accounting (verify before use).
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

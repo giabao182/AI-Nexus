@@ -65,12 +65,33 @@ export function makeServer(store,{config=null,clock=Date.now}={}){
     }catch(e){if(!res.headersSent)return json(e?.status||500,{error:e instanceof GateError?e.code:'INTERNAL_ERROR'});res.destroy();}
   });
 }
+// The service account owns a separate state directory; never store cloud data in the source tree.
+export function prepareDataDirectory(env=process.env){
+  const configured=env.NEXUS_DATA_DIR;
+  const cloud=env.NEXUS_REQUIRE_OWNER==='1';
+  if(cloud&&!configured)throw Error('NEXUS_DATA_DIR required for owner deployment');
+  if(configured!==undefined&&(!configured||!path.isAbsolute(configured)))throw Error('NEXUS_DATA_DIR must be absolute');
+  const directory=configured||path.join(base,'data');
+  fs.mkdirSync(directory,{recursive:true,mode:0o700});
+  if(cloud){
+    const stat=fs.lstatSync(directory);
+    if(!stat.isDirectory()||(stat.mode&0o077)!==0||(process.getuid&&stat.uid!==process.getuid()))throw Error('Owner state directory must be private and owned by the service user');
+    const relative=path.relative(fs.realpathSync(base),fs.realpathSync(directory));
+    if(relative===''||(!relative.startsWith('..'+path.sep)&&relative!=='..'&&!path.isAbsolute(relative)))throw Error('Owner state directory must be outside the source tree');
+    for(const name of ['nexus.sqlite','nexus.sqlite-wal','nexus.sqlite-shm','nexus.sqlite-journal']){
+      const filename=path.join(directory,name);
+      let file;
+      try{file=fs.lstatSync(filename);}catch(err){if(err.code==='ENOENT')continue;throw err;}
+      if(!file.isFile()||file.nlink!==1||(file.mode&0o077)!==0||(process.getuid&&file.uid!==process.getuid()))throw Error('Unsafe SQLite state file');
+    }
+  }
+  return directory;
+}
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const config=ownerConfig();
   // The app never listens on a public address. Private HTTPS proxy configuration is separate.
   process.umask(0o077);
-  fs.mkdirSync(path.join(base,'data'),{recursive:true,mode:0o700});
-  const store=new NexusStore(path.join(base,'data/nexus.sqlite'));
+  const store=new NexusStore(path.join(prepareDataDirectory(),'nexus.sqlite'));
   const server=makeServer(store,{config});
   const port=8787;
   server.listen(port,'127.0.0.1',()=>console.log(config?'AI Nexus owner-protected mock runtime (loopback only)':'AI Nexus synthetic local preview: http://127.0.0.1:8787'));

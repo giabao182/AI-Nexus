@@ -4,7 +4,11 @@ const COOKIE='__Host-nexus-session';
 const TTL=12*60*60*1000;
 const WINDOW=60*1000;
 export function ownerConfig(env=process.env){
-  if(!env.NEXUS_ORIGIN&&!env.NEXUS_OWNER_KEY)return null; // local synthetic development only
+  if(env.NEXUS_REQUIRE_OWNER!==undefined&&!['0','1'].includes(env.NEXUS_REQUIRE_OWNER))throw Error('NEXUS_REQUIRE_OWNER must be 0 or 1');
+  if(!env.NEXUS_ORIGIN&&!env.NEXUS_OWNER_KEY){
+    if(env.NEXUS_REQUIRE_OWNER==='1')throw Error('Owner authentication is required for this deployment');
+    return null; // local synthetic development only
+  }
   let url;
   try{url=new URL(env.NEXUS_ORIGIN);}catch{throw Error('NEXUS_ORIGIN must be an exact HTTPS origin');}
   if(url.protocol!=='https:'||url.origin!==env.NEXUS_ORIGIN||url.username||url.password)

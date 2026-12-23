@@ -25,7 +25,8 @@ Independent engineering assessment, not vendor approval or legal advice. Review 
 - Only the authorized account holder may use the runtime. No generic API access or an externally callable inference proxy.
 - Fail closed on authentication/permission errors, provider warnings, spending ambiguity, safety refusals, revoked consent, or changed terms. Rate limiting pauses the job; no account rotation or automatic repeated retries.
 - A successful OAuth grant is not proof a deployment complies with all terms.
-- No remote runtime provisioning or external provider call is included in this source release. Owner authentication and context approval are mock-tested only.
+- The Phase 3 deployment template applies only to synthetic data. No remote runtime has been provisioned or external provider called. Owner authentication and context approval are mock-tested only. The proposed Singapore region appears in both providers’ supported-country lists, but check actual home region, account eligibility and the exact integration terms. A regional VM must not be used to disguise location or circumvent access restrictions.
+- The systemd service intentionally restricts networking to localhost where supported. The private tunnel is solely for owner access to Nexus, not for proxying provider model endpoints. Any isolation or egress changes require a separate review. See [FREE-VPS.md](FREE-VPS.md).
 
 ## Questions to resolve with providers (no secrets)
 OpenAI support: https://help.openai.com/ ; interest form: https://openai.com/form/sign-in-with-chatgpt-interest/
